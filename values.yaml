@@ -1,0 +1,34 @@
+# Configurações do Helm Chart Go Build
+
+# Configurações básicas
+replicaCount: 1
+
+# Imagem base para runtime
+image:
+  repository: alpine
+  tag: "3.18"
+  pullPolicy: IfNotPresent
+
+# Configurações da aplicação
+app:
+  name: "app"
+  port: 8080
+
+# Configurações do build
+build:
+  image: golang:1.21-alpine
+  timeout: 300
+
+# Service
+service:
+  type: ClusterIP
+  port: 8080
+
+# Recursos
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "256Mi"

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-source
+  labels:
+    {{- include "helm-go-build.labels" . | nindent 4 }}
+data:
+{{- range $path, $content := .Files.Glob "files/*" }}
+  {{ base $path }}: |
+{{ $content | toString | indent 4 }}
+{{- end }}

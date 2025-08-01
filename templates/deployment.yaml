@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "helm-go-build.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "helm-go-build.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "helm-go-build.selectorLabels" . | nindent 8 }}
+    spec:
+      initContainers:
+      - name: go-builder
+        image: golang:1.21-alpine
+        command: ["/bin/sh"]
+        args:
+        - -c
+        - |
+          set -e
+          echo "DEBUG: Listando /source:"
+          ls -la /source/
+          echo "DEBUG: Copiando arquivos..."
+          cp /source/go.mod /workspace/
+          cp /source/main.go /workspace/
+          cd /workspace
+          echo "DEBUG: Conteudo workspace:"
+          ls -la
+          echo "Compilando..."
+          go build -o app .
+          echo "Build OK!"
+        volumeMounts:
+        - name: source-code
+          mountPath: /source
+        - name: workspace
+          mountPath: /workspace
+      containers:
+      - name: app
+        image: alpine:3.18
+        command: ["/app/app"]
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: workspace
+          mountPath: /app
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+      volumes:
+      - name: source-code
+        configMap:
+          name: {{ .Release.Name }}-source
+      - name: workspace
+        emptyDir: {}

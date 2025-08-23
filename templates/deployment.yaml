@@ -16,7 +16,8 @@ spec:
     spec:
       initContainers:
       - name: go-builder
-        image: golang:1.21-alpine
+        image: {{ .Values.build.image }}
+        imagePullPolicy: Never
         command: ["/bin/sh"]
         args:
         - -c
@@ -43,19 +44,19 @@ spec:
         image: alpine:3.18
         command: ["/app/app"]
         ports:
-        - containerPort: 8080
+        - containerPort: 8081
         volumeMounts:
         - name: workspace
           mountPath: /app
         livenessProbe:
           httpGet:
             path: /health
-            port: 8080
+            port: 8081
           initialDelaySeconds: 30
         readinessProbe:
           httpGet:
             path: /ready
-            port: 8080
+            port: 8081
           initialDelaySeconds: 5
       volumes:
       - name: source-code

@@ -34,6 +34,9 @@ spec:
           echo "Compilando..."
           go build -o app .
           echo "Build OK!"
+        env:
+        - name: PORT
+          value: "{{ .Values.app.port }}"
         volumeMounts:
         - name: source-code
           mountPath: /source
@@ -44,19 +47,22 @@ spec:
         image: alpine:3.18
         command: ["/app/app"]
         ports:
-        - containerPort: 8081
+        - containerPort: {{ .Values.app.port }}
+        env:
+        - name: PORT
+          value: "{{ .Values.app.port }}"
         volumeMounts:
         - name: workspace
           mountPath: /app
         livenessProbe:
           httpGet:
             path: /health
-            port: 8081
+            port: {{ .Values.app.port }}
           initialDelaySeconds: 30
         readinessProbe:
           httpGet:
             path: /ready
-            port: 8081
+            port: {{ .Values.app.port }}
           initialDelaySeconds: 5
       volumes:
       - name: source-code
